@@ -4,221 +4,276 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Rhea & Abhi's Trivia Night</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#f5ede0;font-family:Georgia,serif;min-height:100vh}
-  @keyframes pulse{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
-  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .fadein{animation:fadein .35s ease}
-  button:focus{outline:none}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f5ede0;font-family:Georgia,serif;min-height:100vh}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadein .35s ease forwards}
+button{cursor:pointer;border:none;outline:none;font-family:Georgia,serif;transition:all .2s}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel">
-const { useState } = React;
-
-const p = {
+<div id="app"></div>
+<script>
+const p={
   bg:"#f5ede0",bg2:"#ede0ce",card:"#fff8f0",
   brown1:"#6b3f1f",brown2:"#9b6b3a",brown3:"#c49a6c",brown4:"#dfc29a",
   text:"#3b1f0e",muted:"#9b7b5a",white:"#fffdf9",
   correct:"#5a7a4a",wrong:"#a04040",correctBg:"#edf5e8",wrongBg:"#fdf0f0"
 };
 
-const PROMPT = `You are a fun trivia host for a couples game night. Generate trivia questions for two players: Rhea and Abhi.
-Categories: Music, Fashion, Marketing, Scenarios, Pop Culture.
-Keep questions fun, modern, and engaging.
-Return ONLY a valid JSON array (no markdown, no backticks) of exactly 15 question objects.
-Each object: { "category": string, "question": string, "options": [A,B,C,D], "answer": "A"|"B"|"C"|"D", "fun_fact": string }
-Vary categories evenly.`;
+const ALL_QUESTIONS = [
+  // MUSIC
+  {category:"♪ Music",question:"Which artist released the album 'Renaissance' in 2022?",options:["Rihanna","Beyoncé","SZA","Doja Cat"],answer:"B",fun_fact:"Renaissance was Beyoncé's first solo studio album in six years and debuted at #1."},
+  {category:"♪ Music",question:"What year did Taylor Swift release her re-recorded album 'Fearless (Taylor's Version)'?",options:["2020","2021","2022","2023"],answer:"B",fun_fact:"Taylor re-recorded her albums to reclaim ownership after her original masters were sold."},
+  {category:"♪ Music",question:"'As It Was' by Harry Styles topped charts in how many countries?",options:["10","24","34","47"],answer:"C",fun_fact:"It became one of the best-selling singles of 2022 worldwide."},
+  {category:"♪ Music",question:"Which song made Olivia Rodrigo a global star in 2021?",options:["Good 4 U","Brutal","Drivers License","Deja Vu"],answer:"C",fun_fact:"'Drivers License' broke Spotify's single-day streaming record when it dropped."},
+  {category:"♪ Music",question:"What genre is the artist Karol G primarily known for?",options:["K-Pop","Reggaeton","Afrobeats","R&B"],answer:"B",fun_fact:"Karol G became the first female Latin artist to headline Coachella in 2024."},
+  // FASHION
+  {category:"◈ Fashion",question:"Which fashion house created the iconic 'Birkin' bag?",options:["Chanel","Gucci","Hermès","Louis Vuitton"],answer:"C",fun_fact:"The Birkin bag was created in 1984 after designer Jean-Louis Dumas met actress Jane Birkin on a flight."},
+  {category:"◈ Fashion",question:"What is 'quiet luxury' in fashion?",options:["Loud logos","Minimal, understated elegance","Streetwear","Vintage clothing"],answer:"B",fun_fact:"Quiet luxury was popularized by the show Succession and brands like The Row and Loro Piana."},
+  {category:"◈ Fashion",question:"Which brand is known for the 'Triple S' sneaker?",options:["Balenciaga","Nike","New Balance","Adidas"],answer:"A",fun_fact:"The Balenciaga Triple S helped launch the 'ugly sneaker' trend that dominated fashion in the late 2010s."},
+  {category:"◈ Fashion",question:"'Old Money aesthetic' is most associated with which decade's style?",options:["1970s","1980s","1990s","1950s–60s"],answer:"D",fun_fact:"Old Money style draws from prep school uniforms, polo shirts, blazers, and loafers from mid-century America."},
+  {category:"◈ Fashion",question:"Which Italian brand is famous for its 'Medusa' logo?",options:["Prada","Versace","Fendi","Valentino"],answer:"B",fun_fact:"Gianni Versace chose the Medusa as a logo because she made people fall in love with her and they had no way back."},
+  // MARKETING
+  {category:"◉ Marketing",question:"Nike's iconic slogan 'Just Do It' was introduced in which year?",options:["1975","1984","1988","1995"],answer:"C",fun_fact:"The slogan was inspired by the last words of convicted murderer Gary Gilmore — 'Let's do it.'"},
+  {category:"◉ Marketing",question:"Which brand ran the famous 'Share a Coke' campaign?",options:["Pepsi","Sprite","Coca-Cola","Fanta"],answer:"C",fun_fact:"The campaign replaced the Coca-Cola logo with 150 of the most popular names, boosting sales for the first time in a decade."},
+  {category:"◉ Marketing",question:"What does 'UGC' stand for in digital marketing?",options:["User Generated Content","Universal Growth Channel","Unique Global Campaign","User Guided Commerce"],answer:"A",fun_fact:"UGC is considered the most trusted form of marketing — 92% of consumers trust peer recommendations over brand ads."},
+  {category:"◉ Marketing",question:"Which fast food brand created the 'I'm Lovin' It' campaign?",options:["Burger King","KFC","McDonald's","Subway"],answer:"C",fun_fact:"'I'm Lovin' It' debuted in 2003 and became one of the longest-running fast food campaigns in history."},
+  // SCENARIOS
+  {category:"◇ Scenario",question:"You and your partner can only listen to one artist for a whole month. Who survives the relationship?",options:["Taylor Swift","Bad Bunny","Drake","Dua Lipa"],answer:"D",fun_fact:"Studies show upbeat pop music is the most universally liked genre across different personalities."},
+  {category:"◇ Scenario",question:"You're styling a red carpet outfit. Which designer do you reach for?",options:["Zara","Valentino","H&M","Shein"],answer:"B",fun_fact:"Valentino's Couture gowns have been worn by celebrities like Zendaya, Anne Hathaway, and Cate Blanchett."},
+  {category:"◇ Scenario",question:"You're launching a brand and can only use one social platform. Which do you pick?",options:["Facebook","LinkedIn","Instagram","Twitter/X"],answer:"C",fun_fact:"Instagram has the highest engagement rate of any social platform for brand content."},
+  {category:"◇ Scenario",question:"Your partner plans the perfect date. Where does it end up?",options:["Fancy restaurant","Cooking at home","Concert","Rooftop picnic"],answer:"D",fun_fact:"Research shows that novel experiences boost dopamine and strengthen emotional bonds between couples."},
+  // POP CULTURE
+  {category:"✦ Pop Culture",question:"Which show popularized the phrase 'We were on a break'?",options:["How I Met Your Mother","Seinfeld","Friends","New Girl"],answer:"C",fun_fact:"The debate over whether Ross and Rachel were 'on a break' became one of TV's most iconic running arguments."},
+  {category:"✦ Pop Culture",question:"What does 'slay' mean in modern pop culture slang?",options:["To fail","To do something exceptionally well","To sleep","To argue"],answer:"B",fun_fact:"The term originated in Black and LGBTQ+ drag culture before being widely adopted in mainstream pop culture."},
+  {category:"✦ Pop Culture",question:"Which social media trend involved people dancing to 'Savage' by Megan Thee Stallion?",options:["YouTube Trends","TikTok challenges","Instagram Reels","Snapchat Stories"],answer:"B",fun_fact:"The Savage Love TikTok dance became one of the most replicated trends of 2020 with billions of views."},
+  {category:"✦ Pop Culture",question:"'Brat summer' was coined by which artist in 2024?",options:["Charli XCX","Billie Eilish","Sabrina Carpenter","Gracie Abrams"],answer:"A",fun_fact:"'Brat' was Charli XCX's sixth studio album, and 'brat summer' became one of the defining cultural moments of 2024."},
+];
 
-const catIcon = c => {
-  if(!c) return "◆";
-  const l = c.toLowerCase();
-  if(l.includes("music")) return "♪";
-  if(l.includes("fashion")) return "◈";
-  if(l.includes("market")) return "◉";
-  if(l.includes("scenario")) return "◇";
-  return "✦";
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-.5); }
+
+let state = {
+  screen:"welcome",
+  questions:[],
+  cur:0,
+  scores:{Rhea:0,Abhi:0},
+  selected:null,
+  revealed:false,
+  turn:"Rhea",
+  showFact:false
 };
 
-const btn = {cursor:"pointer",border:"none",outline:"none",fontFamily:"Georgia,serif",transition:"all .2s"};
-const divider = (top=28,bot=0) => <div style={{width:60,height:2,background:p.brown3,margin:`${top}px auto ${bot}px`,borderRadius:2}}/>;
+function setState(patch){ Object.assign(state,typeof patch==="function"?patch(state):patch); render(); }
 
-function App(){
-  const [screen,setScreen] = useState("welcome");
-  const [questions,setQuestions] = useState([]);
-  const [cur,setCur] = useState(0);
-  const [scores,setScores] = useState({Rhea:0,Abhi:0});
-  const [selected,setSelected] = useState(null);
-  const [revealed,setRevealed] = useState(false);
-  const [error,setError] = useState(null);
-  const [turn,setTurn] = useState("Rhea");
-  const [showFact,setShowFact] = useState(false);
+function startGame(){
+  setState({
+    screen:"game",
+    questions:shuffle(ALL_QUESTIONS).slice(0,15),
+    cur:0,scores:{Rhea:0,Abhi:0},
+    selected:null,revealed:false,turn:"Rhea",showFact:false
+  });
+}
 
-  const fetchQs = async () => {
-    setScreen("loading"); setError(null);
-    try {
-      const res = await fetch("https://api.anthropic.com/v1/messages",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:PROMPT,messages:[{role:"user",content:"Generate 15 trivia questions now."}]})
-      });
-      const data = await res.json();
-      const raw = data.content.find(b=>b.type==="text")?.text||"[]";
-      const parsed = JSON.parse(raw.replace(/```json|```/g,"").trim());
-      setQuestions(parsed); setScores({Rhea:0,Abhi:0});
-      setCur(0); setTurn("Rhea"); setSelected(null); setRevealed(false); setScreen("game");
-    } catch(e){ setError("Couldn't load questions. Try again."); setScreen("welcome"); }
-  };
+function handleSelect(opt){
+  if(state.revealed) return;
+  const correct = opt===state.questions[state.cur].answer;
+  setState(s=>({
+    selected:opt,revealed:true,showFact:false,
+    scores:{...s.scores,[s.turn]:s.scores[s.turn]+(correct?1:0)}
+  }));
+  setTimeout(()=>setState({showFact:true}),350);
+}
 
-  const handleSelect = opt => {
-    if(revealed) return;
-    setSelected(opt); setRevealed(true); setShowFact(false);
-    if(opt===questions[cur].answer) setScores(s=>({...s,[turn]:s[turn]+1}));
-    setTimeout(()=>setShowFact(true),350);
-  };
+function next(){
+  const {cur,questions} = state;
+  if(cur+1>=questions.length){ setState({screen:"result"}); return; }
+  setState(s=>({cur:s.cur+1,turn:s.turn==="Rhea"?"Abhi":"Rhea",selected:null,revealed:false,showFact:false}));
+}
 
-  const next = () => {
-    if(cur+1>=questions.length){setScreen("result");return;}
-    setCur(c=>c+1); setTurn(t=>t==="Rhea"?"Abhi":"Rhea");
-    setSelected(null); setRevealed(false); setShowFact(false);
-  };
+function catIcon(cat){
+  if(!cat) return "◆";
+  if(cat.includes("Music")) return "♪";
+  if(cat.includes("Fashion")) return "◈";
+  if(cat.includes("Market")) return "◉";
+  if(cat.includes("Scenario")) return "◇";
+  return "✦";
+}
 
+function el(tag,props,...children){
+  const e=document.createElement(tag);
+  if(props) Object.entries(props).forEach(([k,v])=>{
+    if(k==="style") Object.assign(e.style,v);
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(k==="className") e.className=v;
+    else if(k==="html") e.innerHTML=v;
+    else e.setAttribute(k,v);
+  });
+  children.flat().forEach(c=>{ if(c!=null&&c!==false) e.append(typeof c==="object"?c:document.createTextNode(String(c))); });
+  return e;
+}
+
+function divider(mt=28,mb=0){
+  return el("div",{style:{width:"60px",height:"2px",background:p.brown3,margin:`${mt}px auto ${mb}px`,borderRadius:"2px"}});
+}
+
+function chip(text){
+  return el("span",{style:{background:p.bg2,color:p.brown2,borderRadius:"99px",padding:"5px 14px",fontSize:".78rem",letterSpacing:".05em",border:`1px solid ${p.brown4}`,display:"inline-block"}},text);
+}
+
+function renderWelcome(){
+  const wrap = el("div",{style:{minHeight:"100vh",background:p.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 20px",textAlign:"center"}});
+  wrap.append(divider(0,28));
+  wrap.append(el("p",{style:{color:p.brown3,letterSpacing:".3em",fontSize:".72rem",textTransform:"uppercase",marginBottom:"10px"}},"a couples experience"));
+  wrap.append(el("h1",{style:{fontSize:"2.6rem",fontWeight:400,color:p.brown1,marginBottom:"4px"}},"Trivia Night"));
+  wrap.append(el("p",{style:{color:p.brown2,fontStyle:"italic",fontSize:"1.1rem",marginBottom:"36px"}},"Rhea & Abhi"));
+
+  const cards = el("div",{style:{display:"flex",gap:"14px",marginBottom:"36px"}});
+  [["Rhea","✿"],["Abhi","◈"]].forEach(([name,ic])=>{
+    cards.append(el("div",{style:{background:p.card,borderRadius:"18px",padding:"18px 28px",border:`1px solid ${p.brown4}`,boxShadow:"0 4px 20px rgba(107,63,31,.08)",textAlign:"center"}},
+      el("div",{style:{fontSize:"1.5rem",color:p.brown2,marginBottom:"4px"}},ic),
+      el("div",{style:{color:p.brown1,fontWeight:600}},name)
+    ));
+  });
+  wrap.append(cards);
+
+  const cats = el("div",{style:{display:"flex",flexWrap:"wrap",gap:"8px",justifyContent:"center",marginBottom:"36px",maxWidth:"340px"}});
+  ["♪ Music","◈ Fashion","◉ Marketing","◇ Scenarios","✦ Pop Culture"].forEach(c=>cats.append(chip(c)));
+  wrap.append(cats);
+
+  const btn = el("button",{style:{background:p.brown1,color:p.white,borderRadius:"50px",padding:"15px 52px",fontSize:".95rem",letterSpacing:".1em",textTransform:"uppercase",boxShadow:"0 8px 28px rgba(107,63,31,.25)"},on:false},"Begin");
+  btn.addEventListener("click",startGame);
+  btn.addEventListener("mouseenter",()=>btn.style.background=p.brown2);
+  btn.addEventListener("mouseleave",()=>btn.style.background=p.brown1);
+  wrap.append(btn);
+  wrap.append(divider(36,0));
+  return wrap;
+}
+
+function renderGame(){
+  const {questions,cur,scores,selected,revealed,turn,showFact} = state;
   const q = questions[cur];
   const opts = ["A","B","C","D"];
-  const winner = scores.Rhea>scores.Abhi?"Rhea":scores.Abhi>scores.Rhea?"Abhi":"tie";
+  const wrap = el("div",{style:{minHeight:"100vh",background:p.bg,padding:"20px 16px",display:"flex",flexDirection:"column",alignItems:"center"}});
 
-  if(screen==="welcome") return (
-    <div style={{minHeight:"100vh",background:p.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 20px",textAlign:"center"}}>
-      {divider(0,28)}
-      <p style={{color:p.brown3,letterSpacing:".3em",fontSize:".72rem",textTransform:"uppercase",marginBottom:10}}>a couples experience</p>
-      <h1 style={{fontSize:"2.6rem",fontWeight:400,color:p.brown1,marginBottom:4}}>Trivia Night</h1>
-      <p style={{color:p.brown2,fontStyle:"italic",fontSize:"1.1rem",marginBottom:36}}>Rhea &amp; Abhi</p>
-      <div style={{display:"flex",gap:14,marginBottom:36}}>
-        {[["Rhea","✿"],["Abhi","◈"]].map(([name,ic])=>(
-          <div key={name} style={{background:p.card,borderRadius:18,padding:"18px 28px",border:`1px solid ${p.brown4}`,boxShadow:"0 4px 20px rgba(107,63,31,.08)"}}>
-            <div style={{fontSize:"1.5rem",color:p.brown2,marginBottom:4}}>{ic}</div>
-            <div style={{color:p.brown1,fontWeight:600}}>{name}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",marginBottom:36,maxWidth:340}}>
-        {["♪ Music","◈ Fashion","◉ Marketing","◇ Scenarios","✦ Pop Culture"].map(c=>(
-          <span key={c} style={{background:p.bg2,color:p.brown2,borderRadius:99,padding:"5px 14px",fontSize:".78rem",letterSpacing:".05em",border:`1px solid ${p.brown4}`}}>{c}</span>
-        ))}
-      </div>
-      <button onClick={fetchQs} style={{...btn,background:p.brown1,color:p.white,borderRadius:50,padding:"15px 52px",fontSize:".95rem",letterSpacing:".1em",textTransform:"uppercase",boxShadow:"0 8px 28px rgba(107,63,31,.25)"}}
-        onMouseEnter={e=>e.target.style.background=p.brown2} onMouseLeave={e=>e.target.style.background=p.brown1}>
-        Begin
-      </button>
-      {error&&<p style={{color:p.wrong,marginTop:16,fontSize:".85rem"}}>{error}</p>}
-      {divider(36,0)}
-    </div>
-  );
+  // Score bar
+  const scorebar = el("div",{style:{display:"flex",gap:"10px",width:"100%",maxWidth:"480px",marginBottom:"20px"}});
+  [["Rhea","✿"],["Abhi","◈"]].forEach(([name,ic])=>{
+    const active = turn===name;
+    const card = el("div",{style:{flex:1,background:active?p.brown1:p.card,borderRadius:"14px",padding:"11px 14px",border:`1.5px solid ${active?p.brown1:p.brown4}`,transition:"all .3s",boxShadow:active?"0 4px 16px rgba(107,63,31,.2)":"none"}},
+      el("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
+        el("span",{style:{color:active?p.white:p.brown2,fontSize:".9rem"}},`${ic} ${name}`),
+        el("span",{style:{color:active?p.white:p.brown1,fontWeight:600,fontSize:"1.2rem"}},String(scores[name]))
+      )
+    );
+    if(active) card.append(el("div",{style:{color:p.brown4,fontSize:".68rem",letterSpacing:".12em",textTransform:"uppercase",marginTop:"2px"}},"Your turn"));
+    scorebar.append(card);
+  });
+  wrap.append(scorebar);
 
-  if(screen==="loading") return (
-    <div style={{minHeight:"100vh",background:p.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center"}}>
-      <div style={{fontSize:"2rem",color:p.brown3,marginBottom:16,animation:"pulse 1.5s ease-in-out infinite"}}>✦</div>
-      <p style={{color:p.brown2,letterSpacing:".2em",fontSize:".82rem",textTransform:"uppercase"}}>Preparing your questions</p>
-    </div>
-  );
+  // Progress
+  const pct = ((cur+1)/questions.length)*100;
+  wrap.append(el("div",{style:{width:"100%",maxWidth:"480px",marginBottom:"18px"}},
+    el("div",{style:{display:"flex",justifyContent:"space-between",color:p.muted,fontSize:".75rem",letterSpacing:".05em",marginBottom:"7px"}},
+      el("span",{},`${cur+1} / ${questions.length}`),
+      el("span",{style:{color:p.brown2}},`${catIcon(q.category)} ${q.category.replace(/^[^\s]+\s/,"")}`)
+    ),
+    el("div",{style:{height:"4px",background:p.brown4+"55",borderRadius:"99px",overflow:"hidden"}},
+      el("div",{style:{height:"100%",width:`${pct}%`,background:`linear-gradient(90deg,${p.brown2},${p.brown3})`,borderRadius:"99px",transition:"width .5s ease"}})
+    )
+  ));
 
-  if(screen==="result") return (
-    <div style={{minHeight:"100vh",background:p.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 20px",textAlign:"center"}}>
-      {divider(0,28)}
-      <p style={{color:p.brown3,letterSpacing:".3em",fontSize:".72rem",textTransform:"uppercase",marginBottom:10}}>game over</p>
-      <h1 style={{fontSize:"2.4rem",fontWeight:400,color:p.brown1,marginBottom:6}}>{winner==="tie"?"It's a Tie":`${winner} Wins`}</h1>
-      <p style={{color:p.muted,fontStyle:"italic",marginBottom:36}}>{winner==="tie"?"Perfectly matched ✦":"Well played ✿"}</p>
-      <div style={{display:"flex",gap:14,marginBottom:40,width:"100%",maxWidth:360}}>
-        {[["Rhea","✿"],["Abhi","◈"]].map(([name,ic])=>(
-          <div key={name} style={{flex:1,background:winner===name?p.brown1:p.card,borderRadius:20,padding:"24px 16px",border:`1px solid ${winner===name?p.brown1:p.brown4}`,boxShadow:winner===name?"0 8px 32px rgba(107,63,31,.25)":"0 4px 16px rgba(107,63,31,.07)"}}>
-            <div style={{fontSize:"1.4rem",color:winner===name?p.brown4:p.brown3,marginBottom:4}}>{ic}</div>
-            <div style={{color:winner===name?p.white:p.brown1,fontWeight:600}}>{name}</div>
-            <div style={{fontSize:"2.8rem",fontWeight:300,color:winner===name?p.white:p.brown1,lineHeight:1.2}}>{scores[name]}</div>
-            <div style={{color:winner===name?p.brown4:p.muted,fontSize:".75rem"}}>/ 15 pts</div>
-            {winner===name&&<div style={{color:p.brown4,fontSize:".7rem",marginTop:6,letterSpacing:".1em",textTransform:"uppercase"}}>Winner</div>}
-          </div>
-        ))}
-      </div>
-      <div style={{display:"flex",gap:12}}>
-        <button onClick={fetchQs} style={{...btn,background:p.brown1,color:p.white,borderRadius:50,padding:"13px 36px",fontSize:".88rem",letterSpacing:".1em",textTransform:"uppercase"}}
-          onMouseEnter={e=>e.target.style.background=p.brown2} onMouseLeave={e=>e.target.style.background=p.brown1}>Play Again</button>
-        <button onClick={()=>setScreen("welcome")} style={{...btn,background:"transparent",color:p.brown2,borderRadius:50,padding:"13px 36px",fontSize:".88rem",letterSpacing:".1em",textTransform:"uppercase",border:`1.5px solid ${p.brown4}`}}
-          onMouseEnter={e=>e.target.style.background=p.bg2} onMouseLeave={e=>e.target.style.background="transparent"}>Home</button>
-      </div>
-      {divider(36,0)}
-    </div>
-  );
+  // Question card
+  wrap.append(el("div",{style:{width:"100%",maxWidth:"480px",background:p.card,borderRadius:"20px",padding:"22px 20px",border:`1px solid ${p.brown4}`,boxShadow:"0 4px 24px rgba(107,63,31,.09)",marginBottom:"14px"}},
+    el("div",{style:{display:"inline-block",background:p.bg2,color:p.brown2,borderRadius:"99px",padding:"4px 14px",fontSize:".72rem",letterSpacing:".12em",textTransform:"uppercase",marginBottom:"14px",border:`1px solid ${p.brown4}`}},`${turn}'s turn`),
+    el("p",{style:{color:p.text,fontSize:"1.05rem",lineHeight:1.6}},q.question)
+  ));
 
-  const getOptStyle = opt => {
+  // Options
+  const optsWrap = el("div",{style:{width:"100%",maxWidth:"480px"}});
+  opts.forEach(opt=>{
     let bg=p.card,border=`1.5px solid ${p.brown4}`,color=p.text;
     if(revealed){
       if(opt===q.answer){bg=p.correctBg;border=`1.5px solid ${p.correct}`;color=p.correct;}
       else if(opt===selected){bg=p.wrongBg;border=`1.5px solid ${p.wrong}`;color=p.wrong;}
     }
-    return {...btn,background:bg,border,color,borderRadius:14,padding:"13px 16px",display:"flex",alignItems:"center",gap:12,width:"100%",textAlign:"left",fontSize:".92rem",marginBottom:9,cursor:revealed?"default":"pointer"};
-  };
+    const b = el("button",{style:{background:bg,border,color,borderRadius:"14px",padding:"13px 16px",display:"flex",alignItems:"center",gap:"12px",width:"100%",textAlign:"left",fontSize:".92rem",marginBottom:"9px",cursor:revealed?"default":"pointer",transition:"all .2s"}},
+      el("span",{style:{background:p.bg2,color:p.brown2,borderRadius:"8px",width:"28px",height:"28px",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:".8rem",fontWeight:600,border:`1px solid ${p.brown4}`}},opt),
+      el("span",{style:{flex:1}},q.options[opts.indexOf(opt)]),
+      revealed&&opt===q.answer?el("span",{},"✓"):revealed&&opt===selected?el("span",{},"✕"):null
+    );
+    if(!revealed) b.addEventListener("click",()=>handleSelect(opt));
+    optsWrap.append(b);
+  });
+  wrap.append(optsWrap);
 
-  return (
-    <div style={{minHeight:"100vh",background:p.bg,padding:"20px 16px",display:"flex",flexDirection:"column",alignItems:"center"}}>
-      <div style={{display:"flex",gap:10,width:"100%",maxWidth:480,marginBottom:20}}>
-        {[["Rhea","✿"],["Abhi","◈"]].map(([name,ic])=>(
-          <div key={name} style={{flex:1,background:turn===name?p.brown1:p.card,borderRadius:14,padding:"11px 14px",border:`1.5px solid ${turn===name?p.brown1:p.brown4}`,transition:"all .3s",boxShadow:turn===name?"0 4px 16px rgba(107,63,31,.2)":"none"}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <span style={{color:turn===name?p.white:p.brown2,fontSize:".9rem"}}>{ic} {name}</span>
-              <span style={{color:turn===name?p.white:p.brown1,fontWeight:600,fontSize:"1.2rem"}}>{scores[name]}</span>
-            </div>
-            {turn===name&&<div style={{color:p.brown4,fontSize:".68rem",letterSpacing:".12em",textTransform:"uppercase",marginTop:2}}>Your turn</div>}
-          </div>
-        ))}
-      </div>
-
-      <div style={{width:"100%",maxWidth:480,marginBottom:18}}>
-        <div style={{display:"flex",justifyContent:"space-between",color:p.muted,fontSize:".75rem",letterSpacing:".05em",marginBottom:7}}>
-          <span>{cur+1} / {questions.length}</span>
-          <span style={{color:p.brown2}}>{catIcon(q?.category)} {q?.category}</span>
-        </div>
-        <div style={{height:4,background:p.brown4+"55",borderRadius:99,overflow:"hidden"}}>
-          <div style={{height:"100%",width:`${((cur+1)/questions.length)*100}%`,background:`linear-gradient(90deg,${p.brown2},${p.brown3})`,borderRadius:99,transition:"width .5s ease"}}/>
-        </div>
-      </div>
-
-      <div style={{width:"100%",maxWidth:480,background:p.card,borderRadius:20,padding:"22px 20px",border:`1px solid ${p.brown4}`,boxShadow:"0 4px 24px rgba(107,63,31,.09)",marginBottom:14}}>
-        <div style={{display:"inline-block",background:p.bg2,color:p.brown2,borderRadius:99,padding:"4px 14px",fontSize:".72rem",letterSpacing:".12em",textTransform:"uppercase",marginBottom:14,border:`1px solid ${p.brown4}`}}>{turn}'s turn</div>
-        <p style={{color:p.text,fontSize:"1.05rem",lineHeight:1.6}}>{q?.question}</p>
-      </div>
-
-      <div style={{width:"100%",maxWidth:480}}>
-        {opts.map(opt=>(
-          <button key={opt} style={getOptStyle(opt)} onClick={()=>handleSelect(opt)}>
-            <span style={{background:p.bg2,color:p.brown2,borderRadius:8,width:28,height:28,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,fontSize:".8rem",fontWeight:600,border:`1px solid ${p.brown4}`}}>{opt}</span>
-            <span style={{flex:1}}>{q?.options[opts.indexOf(opt)]}</span>
-            {revealed&&opt===q.answer&&<span>✓</span>}
-            {revealed&&opt===selected&&opt!==q.answer&&<span>✕</span>}
-          </button>
-        ))}
-      </div>
-
-      {showFact&&(
-        <div style={{width:"100%",maxWidth:480,marginTop:10}} className="fadein">
-          <div style={{background:p.bg2,borderRadius:14,padding:"14px 16px",border:`1px solid ${p.brown4}`,marginBottom:12}}>
-            <p style={{color:p.brown2,margin:0,fontSize:".85rem",lineHeight:1.55,fontStyle:"italic"}}>✦ {q?.fun_fact}</p>
-          </div>
-          <button onClick={next} style={{...btn,width:"100%",background:p.brown1,color:p.white,borderRadius:50,padding:14,fontSize:".88rem",letterSpacing:".12em",textTransform:"uppercase",boxShadow:"0 6px 24px rgba(107,63,31,.2)"}}
-            onMouseEnter={e=>e.target.style.background=p.brown2} onMouseLeave={e=>e.target.style.background=p.brown1}>
-            {cur+1>=questions.length?"See Results":"Next Question"}
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  // Fun fact + next
+  if(showFact){
+    const fact = el("div",{style:{width:"100%",maxWidth:"480px",marginTop:"10px"},className:"fadein"},
+      el("div",{style:{background:p.bg2,borderRadius:"14px",padding:"14px 16px",border:`1px solid ${p.brown4}`,marginBottom:"12px"}},
+        el("p",{style:{color:p.brown2,margin:0,fontSize:".85rem",lineHeight:1.55,fontStyle:"italic"}},`✦ ${q.fun_fact}`)
+      )
+    );
+    const nb = el("button",{style:{width:"100%",background:p.brown1,color:p.white,borderRadius:"50px",padding:"14px",fontSize:".88rem",letterSpacing:".12em",textTransform:"uppercase",boxShadow:"0 6px 24px rgba(107,63,31,.2)"}},
+      cur+1>=questions.length?"See Results":"Next Question"
+    );
+    nb.addEventListener("click",next);
+    nb.addEventListener("mouseenter",()=>nb.style.background=p.brown2);
+    nb.addEventListener("mouseleave",()=>nb.style.background=p.brown1);
+    fact.append(nb);
+    wrap.append(fact);
+  }
+  return wrap;
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+function renderResult(){
+  const {scores} = state;
+  const winner = scores.Rhea>scores.Abhi?"Rhea":scores.Abhi>scores.Rhea?"Abhi":"tie";
+  const wrap = el("div",{style:{minHeight:"100vh",background:p.bg,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"32px 20px",textAlign:"center"}});
+  wrap.append(divider(0,28));
+  wrap.append(el("p",{style:{color:p.brown3,letterSpacing:".3em",fontSize:".72rem",textTransform:"uppercase",marginBottom:"10px"}},"game over"));
+  wrap.append(el("h1",{style:{fontSize:"2.4rem",fontWeight:400,color:p.brown1,marginBottom:"6px"}},winner==="tie"?"It's a Tie":`${winner} Wins`));
+  wrap.append(el("p",{style:{color:p.muted,fontStyle:"italic",marginBottom:"36px"}},winner==="tie"?"Perfectly matched ✦":"Well played ✿"));
+
+  const cards = el("div",{style:{display:"flex",gap:"14px",marginBottom:"40px",width:"100%",maxWidth:"360px"}});
+  [["Rhea","✿"],["Abhi","◈"]].forEach(([name,ic])=>{
+    const isWinner = winner===name;
+    cards.append(el("div",{style:{flex:1,background:isWinner?p.brown1:p.card,borderRadius:"20px",padding:"24px 16px",textAlign:"center",border:`1px solid ${isWinner?p.brown1:p.brown4}`,boxShadow:isWinner?"0 8px 32px rgba(107,63,31,.25)":"0 4px 16px rgba(107,63,31,.07)"}},
+      el("div",{style:{fontSize:"1.4rem",color:isWinner?p.brown4:p.brown3,marginBottom:"4px"}},ic),
+      el("div",{style:{color:isWinner?p.white:p.brown1,fontWeight:600}},name),
+      el("div",{style:{fontSize:"2.8rem",fontWeight:300,color:isWinner?p.white:p.brown1,lineHeight:1.2}},String(scores[name])),
+      el("div",{style:{color:isWinner?p.brown4:p.muted,fontSize:".75rem"}},"/ 15 pts"),
+      isWinner?el("div",{style:{color:p.brown4,fontSize:".7rem",marginTop:"6px",letterSpacing:".1em",textTransform:"uppercase"}},"Winner"):null
+    ));
+  });
+  wrap.append(cards);
+
+  const btns = el("div",{style:{display:"flex",gap:"12px"}});
+  const again = el("button",{style:{background:p.brown1,color:p.white,borderRadius:"50px",padding:"13px 36px",fontSize:".88rem",letterSpacing:".1em",textTransform:"uppercase"}},"Play Again");
+  again.addEventListener("click",startGame);
+  again.addEventListener("mouseenter",()=>again.style.background=p.brown2);
+  again.addEventListener("mouseleave",()=>again.style.background=p.brown1);
+  const home = el("button",{style:{background:"transparent",color:p.brown2,borderRadius:"50px",padding:"13px 36px",fontSize:".88rem",letterSpacing:".1em",textTransform:"uppercase",border:`1.5px solid ${p.brown4}`}},"Home");
+  home.addEventListener("click",()=>setState({screen:"welcome"}));
+  home.addEventListener("mouseenter",()=>home.style.background=p.bg2);
+  home.addEventListener("mouseleave",()=>home.style.background="transparent");
+  btns.append(again,home);
+  wrap.append(btns);
+  wrap.append(divider(36,0));
+  return wrap;
+}
+
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML="";
+  if(state.screen==="welcome") app.append(renderWelcome());
+  else if(state.screen==="game") app.append(renderGame());
+  else if(state.screen==="result") app.append(renderResult());
+}
+
+render();
 </script>
 </body>
 </html>
